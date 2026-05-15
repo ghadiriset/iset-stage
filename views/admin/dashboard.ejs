@@ -1,0 +1,166 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="page-hero compact">
+  <div class="container">
+    <span class="eyebrow">Administration</span>
+    <h1>Dashboard administrateur</h1>
+    <p>Gérez les utilisateurs, les entreprises, les offres et les rapports depuis un seul espace.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="stats-row admin-stats">
+      <div class="stat-card"><strong><%= stats.students.total %></strong><span>Étudiants</span></div>
+      <div class="stat-card"><strong><%= stats.professors.total %></strong><span>Professeurs</span></div>
+      <div class="stat-card"><strong><%= stats.companies.total %></strong><span>Entreprises</span></div>
+      <div class="stat-card"><strong><%= stats.internships.total %></strong><span>Stages</span></div>
+    </div>
+
+
+    <!-- ═══ COMPTES DE VÉRIFICATION (ADMIN ONLY) ═══ -->
+    <div class="glass-card" style="margin-bottom:2rem;border:2px solid var(--iset-blue,#1d4ed8);background:rgba(29,78,216,0.06);">
+      <h3 style="color:var(--iset-blue,#1d4ed8);">🔐 Comptes de vérification / test</h3>
+      <p style="font-size:0.85rem;color:var(--text-2);margin-bottom:1rem;">Ces informations sont visibles uniquement par l'administrateur.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Rôle</th><th>Nom</th><th>Email</th><th>Mot de passe</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge-role" style="background:#fef3c7;color:#92400e;">Admin</span></td><td>Administrateur ISET Djerba</td><td>admin@isetdjerba.tn</td><td><code>admin123</code></td></tr>
+            <tr><td><span class="badge-role badge-professor">Professeur</span></td><td>Mme Amel Kchaou</td><td>prof@isetdjerba.tn</td><td><code>prof123</code></td></tr>
+            <tr><td><span class="badge-role badge-professor">Professeur</span></td><td>M. Sami Mnif</td><td>prof2@isetdjerba.tn</td><td><code>prof123</code></td></tr>
+            <tr><td><span class="badge-role badge-student">Étudiant</span></td><td>Aymen Ben Salah</td><td>student@isetdjerba.tn</td><td><code>student123</code></td></tr>
+            <tr><td><span class="badge-role badge-student">Étudiant</span></td><td>Meriem Trabelsi</td><td>etudiante@isetdjerba.tn</td><td><code>student123</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="dashboard-grid-2">
+      <div class="glass-card">
+        <h3>Ajouter un étudiant ou professeur</h3>
+        <form method="POST" action="/admin/users" class="form-grid">
+          <input name="full_name" placeholder="Nom complet" required>
+          <input name="email" type="email" placeholder="Email" required>
+          <input name="password" type="password" placeholder="Mot de passe" required>
+          <select name="role">
+            <option value="student">Étudiant</option>
+            <option value="professor">Professeur</option>
+            <option value="admin">Admin</option>
+          </select>
+          <input name="department" placeholder="Département">
+          <input name="promotion" placeholder="Promotion / Classe">
+          <button class="btn btn-primary full">Ajouter l'utilisateur</button>
+        </form>
+      </div>
+
+      <div class="glass-card">
+        <h3>Ajouter une entreprise</h3>
+        <form method="POST" action="/admin/companies" class="form-grid">
+          <input name="name" placeholder="Nom entreprise" required>
+          <input name="sector" placeholder="Secteur">
+          <input name="location" placeholder="Lieu">
+          <input name="contact_email" type="email" placeholder="Email contact">
+          <input name="website" placeholder="Site web">
+          <textarea name="description" placeholder="Description"></textarea>
+          <button class="btn btn-primary full">Ajouter l'entreprise</button>
+        </form>
+      </div>
+
+      <div class="glass-card">
+        <h3>Ajouter une offre de stage</h3>
+        <form method="POST" action="/admin/internships" class="form-grid">
+          <input name="company_id" type="number" placeholder="ID entreprise" required>
+          <input name="title" placeholder="Titre du stage" required>
+          <input name="duration" placeholder="Durée">
+          <input name="location" placeholder="Lieu">
+          <input name="paid" placeholder="Rémunération">
+          <input name="status" placeholder="Statut" value="Ouvert">
+          <textarea name="description" placeholder="Description"></textarea>
+          <button class="btn btn-primary full">Publier le stage</button>
+        </form>
+      </div>
+
+      <div class="glass-card">
+        <h3>Ajouter un ancien rapport</h3>
+        <form method="POST" action="/admin/reports" class="form-grid" enctype="multipart/form-data">
+          <input name="title" placeholder="Titre" required>
+          <input name="student_name" placeholder="Nom étudiant" required>
+          <input name="year" placeholder="Année">
+          <input name="specialty" placeholder="Spécialité">
+          <input name="pdf_file" type="file" accept="application/pdf,.pdf">
+          <input name="file_url" placeholder="Lien PDF externe (optionnel)">
+          <textarea name="summary" placeholder="Résumé"></textarea>
+          <button class="btn btn-primary full">Ajouter le rapport</button>
+        </form>
+        <p class="form-help">Ajoutez un fichier PDF local ou collez un lien PDF externe.</p>
+      </div>
+    </div>
+
+    <!-- Rapports -->
+    <div class="glass-card top-gap">
+      <h3>📄 Gestion des rapports</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Titre</th><th>Étudiant</th><th>Année</th><th>Actions</th></tr></thead>
+          <tbody>
+            <% if (reports.length) { %>
+              <% reports.forEach(report => { %>
+                <tr>
+                  <td><strong><%= report.title %></strong></td>
+                  <td><%= report.student_name %></td>
+                  <td><%= report.year || '-' %></td>
+                  <td style="display:flex;gap:6px;align-items:center;">
+                    <a href="<%= report.file_url %>" class="btn btn-outline btn-sm" target="_blank">Voir</a>
+                    <form method="POST" action="/admin/reports/<%= report.id %>/delete" onsubmit="return confirm('Supprimer ce rapport ?');" style="display:inline;">
+                      <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr><td colspan="4" style="text-align:center;color:var(--text-2);">Aucun rapport disponible.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="dashboard-grid-2 top-gap">
+      <div class="glass-card">
+        <h3>Utilisateurs récents</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Département</th><th>Action</th></tr></thead>
+            <tbody>
+              <% users.filter(u => u.role !== 'admin').forEach(item => { %>
+                <tr>
+                  <td><%= item.full_name %></td>
+                  <td><%= item.email %></td>
+                  <td><span class="badge-role badge-<%= item.role %>"><%= item.role === 'student' ? 'Étudiant' : 'Professeur' %></span></td>
+                  <td><%= item.department || '-' %></td>
+                  <td>
+                    <form method="POST" action="/admin/users/<%= item.id %>/delete" onsubmit="return confirm('Supprimer l\'utilisateur <%= item.full_name %> ?');" style="display:inline;">
+                      <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+              <% if (users.filter(u => u.role !== 'admin').length === 0) { %>
+                <tr><td colspan="5" style="text-align:center;color:var(--text-2);">Aucun utilisateur.</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="glass-card">
+        <h3>Entreprises</h3>
+        <ul class="dashboard-list">
+          <% companies.forEach(company => { %>
+            <li><strong><%= company.name %></strong> — <%= company.location %></li>
+          <% }) %>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

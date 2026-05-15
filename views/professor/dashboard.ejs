@@ -1,0 +1,56 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="page-hero compact">
+  <div class="container">
+    <span class="eyebrow">Espace professeur</span>
+    <h1>Dashboard professeur</h1>
+    <p>Suivi des étudiants, accès aux rapports et communication rapide avec les stagiaires.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container dashboard-grid-2">
+    <div class="glass-card">
+      <div class="section-head small-gap">
+        <h3>Étudiants suivis</h3>
+        <a href="/chat" class="text-link">Messagerie</a>
+      </div>
+      <ul class="dashboard-list">
+        <% students.forEach(student => { %>
+          <li>
+            <strong><%= student.full_name %></strong>
+            <span><%= student.department %> · <%= student.promotion || '' %></span>
+            <a href="/chat?user=<%= student.id %>">Discuter</a>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+    <div class="glass-card">
+      <h3>Archives de rapports</h3>
+      <ul class="dashboard-list">
+        <% reports.forEach(report => { %>
+          <li>
+            <strong><%= report.title %></strong>
+            <span><%= report.student_name %> · <%= report.year %></span>
+            <a href="/rapports">Voir</a>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+
+    <div class="glass-card wide-card">
+      <h3>Soumettre un rapport de stage</h3>
+      <form method="POST" action="/student/reports" class="form-grid" enctype="multipart/form-data">
+        <input name="title" placeholder="Titre du rapport" required>
+        <input name="student_name" placeholder="Nom de l'étudiant" required>
+        <input name="year" placeholder="Année (ex: 2026)">
+        <input name="specialty" placeholder="Spécialité">
+        <input name="pdf_file" type="file" accept="application/pdf,.pdf">
+        <input name="file_url" placeholder="Lien PDF externe (optionnel)">
+        <textarea name="summary" placeholder="Résumé du rapport"></textarea>
+        <button class="btn btn-primary full">Soumettre le rapport</button>
+      </form>
+    </div>
+
+  </div>
+</section>
+<%- include('../partials/footer') %>
